@@ -16,6 +16,19 @@
 <div class="eyebrow">KAIVALYA JOSHI · PRIVATE</div><h1>Your inbox,<br><em>in one place.</em></h1>
 <p class="sub">Sign in to view messages sent through your portfolio.</p>
 <form id="loginForm"><div class="field"><label for="password">ADMIN PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your admin password"></div><button class="primary" type="submit">Unlock inbox ↗</button><div id="loginError" class="error" role="status"></div></form>
+<p style="margin:16px 0 0"><button id="forgotPassword" type="button" class="small" style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Forgot password?</button></p>
+<div id="recoveryPanel" class="notice hidden" style="margin-top:16px">
+<strong style="color:var(--ink)">Reset your admin password</strong>
+<p style="margin:9px 0">For security, password recovery is managed through your Cloudflare account. No reset email or recovery address is currently configured for this inbox.</p>
+<ol style="padding-left:19px;font-size:12px;line-height:1.9">
+<li>Open your <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer" style="color:var(--olive)">Cloudflare Dashboard ↗</a>.</li>
+<li>Go to <strong>Workers & Pages → kaivalya-portfolio → Settings → Variables and Secrets</strong>.</li>
+<li>Under the <strong>Production</strong> environment, edit <code>ADMIN_PASSWORD</code> and save the new password.</li>
+<li>Open <strong>Deployments</strong> and retry the latest production deployment so the new secret is applied.</li>
+<li>Return here and sign in with your new password.</li>
+</ol>
+<button id="closeRecovery" type="button" class="small">Close</button>
+</div>
 <p class="meta" style="margin-top:24px">Private dashboard · Do not share this page</p>
 </section>
 <main id="appView" class="shell hidden">
@@ -39,6 +52,8 @@ function appView(){ $('loginView').classList.add('hidden');$('appView').classLis
 async function load(){try{const data=await api();messages=data.messages||[];$('allCount').textContent=messages.length;$('newCount').textContent=messages.filter(m=>m.status==='new').length;$('archivedCount').textContent=messages.filter(m=>m.status==='archived').length;$('notice').classList.add('hidden');render();}catch(e){if(/401|unauthorized|token|session/i.test(e.message)){loginView();$('loginError').textContent='Please sign in again.';}else showNotice(e.message+' — Check that the portfolio API is deployed and configured.',true);}}
 function render(){const query=$('search').value.toLowerCase();const visible=messages.filter(m=>(filter==='all'||m.status===filter)&&[m.name,m.email,m.subject,m.message].some(v=>String(v||'').toLowerCase().includes(query)));if(!visible.length){$('messages').innerHTML='<div class="empty">Nothing here just yet.<br>When someone reaches out, their message will appear here.</div>';return;}
 $('messages').innerHTML=visible.map(m=>'<article class="message"><div><div class="date">'+escapeHTML(new Date(m.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))+'</div><h2>'+escapeHTML(m.name)+'</h2><a class="email" href="mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent('Re: '+(m.subject||'Your message'))+'">'+escapeHTML(m.email)+' ↗</a>'+(m.subject?'<div class="meta" style="margin-top:14px">SUBJECT · '+escapeHTML(m.subject)+'</div>':'')+'<p>'+escapeHTML(m.message)+'</p><div class="msg-actions"><button class="small" data-status="read" data-id="'+m.id+'">Mark read</button><button class="small" data-status="new" data-id="'+m.id+'">Mark new</button><button class="small" data-status="archived" data-id="'+m.id+'">Archive</button><button class="small" data-delete="1" data-id="'+m.id+'">Delete</button></div></div><div class="message-side"><span class="status '+escapeHTML(m.status)+'">'+escapeHTML(m.status)+'</span></div></article>').join('');}
+$('forgotPassword').addEventListener('click',()=>{$('recoveryPanel').classList.toggle('hidden');});
+$('closeRecovery').addEventListener('click',()=>{$('recoveryPanel').classList.add('hidden');});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{const result=await fetch(API+'/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});const data=await result.json();if(!result.ok)throw new Error(data.error||'Sign in failed');$('password').value='';appView();await load();}catch(err){$('loginError').textContent=err.message||'Unable to sign in.';}});
 $('logout').addEventListener('click',async()=>{try{await fetch(API+'/auth',{method:'DELETE',credentials:'same-origin'});}finally{messages=[];loginView();}});
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();}));
