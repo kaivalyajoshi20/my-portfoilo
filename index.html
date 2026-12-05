@@ -326,7 +326,7 @@ function renderRepos(filter){
 }
 (async()=>{
  try{
-  const res=await fetch("https://api.github.com/users/kaivalyajoshi20/repos?type=public&sort=updated&per_page=100",{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(12000)});
+  const res=await fetch("https://api.github.com/users/kaivalyajoshi20/repos?type=owner&sort=updated&per_page=100",{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw new Error("GitHub unavailable");
   allRepos=(await res.json()).filter(r=>!r.fork&&!/dabba\s*dope/i.test(r.name+" "+(r.description||""))).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
   renderRepos("all");
