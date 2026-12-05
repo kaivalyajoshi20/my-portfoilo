@@ -28,7 +28,7 @@ export async function onRequestPatch({ request, env, params }) {
   if (Number.isFinite(declaredLength) && declaredLength > 2_048) return json({ error: 'Invalid request.' }, 413);
   if (!await authorized(request, env)) return json({ error: 'Unauthorized.' }, 401);
   const id = String(params.id || '');
-  if (!/^\\d{1,18}$/.test(id)) return json({ error: 'Invalid message ID.' }, 400);
+  if (!/^\d{1,18}$/.test(id)) return json({ error: 'Invalid message ID.' }, 400);
   let body;
   try {
     const raw = await request.text();
@@ -49,7 +49,7 @@ export async function onRequestDelete({ request, env, params }) {
   if (!sameOrigin(request)) return json({ error: 'Request not allowed.' }, 403);
   if (!await authorized(request, env)) return json({ error: 'Unauthorized.' }, 401);
   const id = String(params.id || '');
-  if (!/^\\d{1,18}$/.test(id)) return json({ error: 'Invalid message ID.' }, 400);
+  if (!/^\d{1,18}$/.test(id)) return json({ error: 'Invalid message ID.' }, 400);
   try {
     const sql = neon(env.DATABASE_URL);
     const rows = await sql`DELETE FROM public.contact_messages WHERE id = ${id} RETURNING id`;
