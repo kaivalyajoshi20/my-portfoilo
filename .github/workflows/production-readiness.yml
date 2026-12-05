@@ -1,0 +1,58 @@
+name: Production readiness checks
+
+on:
+  push:
+    branches:
+      - main
+      - production-readiness
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Check serverless JavaScript syntax
+        run: |
+          node --check functions/api/_rate-limit.js
+          node --check functions/api/messages.js
+
+      - name: Build static site and Pages Functions
+        run: npm run build
+
+      - name: Verify production output
+        run: |
+          test -s dist/index.html
+          test -s dist/admin.html
+          test -s dist/privacy.html
+          test -s dist/terms.html
+          test -s dist/robots.txt
+          test -s dist/sitemap.xml
+          test -s dist/_headers
+          test -s dist/functions/api/messages.js
+          test -s dist/functions/api/_rate-limit.js
+          test -s dist/assets/projects/maths-iii-playground-i.svg
+          grep -q 'CODEYAAR | Web Design' dist/index.html
+          grep -q 'https://kaivalya-portfolio.pages.dev/' dist/sitemap.xml
