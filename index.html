@@ -218,6 +218,9 @@ body{background:var(--paper);color:var(--ink)}
 @media(max-width:650px){.scratch-wrap{width:min(350px,calc(100vw - 34px))}.scratch-card{height:185px}}
 @media(max-width:390px){.scratch-card{height:172px}}
 @media(prefers-reduced-motion:reduce){.scratch-card.scratched #scratchCanvas{transition:none}}
+/* Mobile flame visibility fallback */
+.hero-word.is-flaming:before,.hero-word.is-flaming:after{opacity:1!important;visibility:visible!important;display:block!important;pointer-events:none!important}
+.hero-word:before,.hero-word:after{z-index:-1!important}
 </style>
 </head>
 <body>
@@ -350,6 +353,7 @@ if("IntersectionObserver" in window){const io=new IntersectionObserver(entries=>
  word.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")setPoint(e)});
  word.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen"||(e.pointerType==="touch"&&activeTouch===e.pointerId))setPoint(e)});
  word.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")activeTouch=e.pointerId;clearTimeout(hideTimer);setPoint(e)});
+ word.addEventListener("touchstart",e=>{const t=e.changedTouches&&e.changedTouches[0];if(!t)return;clearTimeout(hideTimer);const r=word.getBoundingClientRect();word.style.setProperty("--flame-x",Math.max(0,Math.min(r.width,t.clientX-r.left))+"px");word.style.setProperty("--flame-y",Math.max(0,Math.min(r.height,t.clientY-r.top))+"px");word.classList.add("is-flaming")},{passive:true});
  const hide=()=>{activeTouch=null;hideTimer=setTimeout(()=>word.classList.remove("is-flaming"),easedDelay)};
  const easedDelay=700;
  word.addEventListener("pointerup",hide);
